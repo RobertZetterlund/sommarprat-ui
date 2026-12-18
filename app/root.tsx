@@ -1,15 +1,8 @@
-import type { LinksFunction, MetaFunction } from "@remix-run/node";
-import {
-  Links,
-  LiveReload,
-  Meta,
-  Outlet,
-  Scripts,
-  ScrollRestoration,
-} from "@remix-run/react";
+import type { LinksFunction, MetaFunction } from "react-router";
+import { Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
 
-import tailwind from "./tailwind.css";
-import globalstyles from "./styles/global.css";
+import tailwind from "./tailwind.css?url";
+import globalstyles from "./styles/global.css?url";
 import { Header } from "./components/layout/header";
 import { Footer } from "./components/layout/footer";
 
@@ -18,21 +11,24 @@ export const links: LinksFunction = () => [
   { rel: "stylesheet", href: globalstyles },
 ];
 
-export const meta: MetaFunction = () => ({
-  charset: "utf-8",
-  title: "Sommarprat-ui",
-  description:
-    "A collection of the musical selection of the hosts of Sommar i P1",
-  theme: "#1b3e6a",
-  viewport: "width=device-width,initial-scale=1",
-  "og:image": "/meta-image.png",
-  "twitter:image": "/meta-image.png",
-});
+export const meta: MetaFunction = () => [
+  { title: "Sommarprat-ui" },
+  {
+    name: "description",
+    content:
+      "A collection of the musical selection of the hosts of Sommar i P1",
+  },
+  { name: "theme-color", content: "#1b3e6a" },
+  { property: "og:image", content: "/meta-image.png" },
+  { name: "twitter:image", content: "/meta-image.png" },
+];
 
 export default function App() {
   return (
     <html lang="en" className="bg-[#1b3e6a]">
       <head>
+        <meta charSet="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
         <Meta />
         <Links />
       </head>
@@ -41,7 +37,6 @@ export default function App() {
         <Outlet />
         <ScrollRestoration />
         <Scripts />
-        <LiveReload />
         <Footer />
       </body>
     </html>

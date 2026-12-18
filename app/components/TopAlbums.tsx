@@ -1,4 +1,4 @@
-import type { Album } from "@prisma/client";
+import type { Album } from "~/utils/models";
 import { ExpandableBars } from "./charts/ExpandableBars";
 import { AlbumLabel, ImageLabel } from "./labels";
 

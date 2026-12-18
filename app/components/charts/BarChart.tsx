@@ -8,7 +8,7 @@ import { Bar } from "@visx/shape";
 import { AxisBottom, AxisLeft } from "@visx/axis";
 import { scaleLinear } from "@visx/scale";
 import { Grid } from "@visx/grid";
-import { Link } from "@remix-run/react";
+import { Link } from "react-router";
 
 type DataItem<T> = {
   x: number;

@@ -1,16 +1,16 @@
-import type { RouteMatch } from "@remix-run/react";
-import { Link } from "@remix-run/react";
-import { useMatches, useLocation } from "@remix-run/react";
+import type { UIMatch } from "react-router";
+import { Link } from "react-router";
+import { useMatches, useLocation } from "react-router";
 import type { ReactNode } from "react";
 import { useMemo } from "react";
 
 export type BreadcrumbRenderer<TData> = (
-  routematch: RouteMatch,
+  routematch: UIMatch,
   data: TData
 ) => string;
 export type BreadcrumbHandle<TData> = { breadcrumb: BreadcrumbRenderer<TData> };
 
-type RouteMatchWithBreadCrumbsHandler<TData = {}> = RouteMatch & {
+type UIMatchWithBreadCrumbsHandler<TData = unknown> = UIMatch & {
   handle: BreadcrumbHandle<TData>;
 };
 
@@ -37,9 +37,12 @@ export const Breadcrumb = ({
 export const Breadcrumbs = () => {
   const matches = useMatches();
 
-  const customHandler = matches.find<RouteMatchWithBreadCrumbsHandler>(
-    (match): match is RouteMatchWithBreadCrumbsHandler =>
-      match.handle?.breadcrumb
+  const customHandler = matches.find<UIMatchWithBreadCrumbsHandler>(
+    (match): match is UIMatchWithBreadCrumbsHandler =>
+      !!match.handle &&
+      typeof match.handle === "object" &&
+      "breadcrumb" in match.handle &&
+      typeof match.handle.breadcrumb === "function"
   );
 
   const location = useLocation();

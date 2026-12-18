@@ -6,14 +6,21 @@ import type {
   Popularity,
   Recency,
   Track,
-} from "@prisma/client";
-import { useLoaderData } from "@remix-run/react";
-import type { LoaderFunction, MetaFunction } from "@remix-run/server-runtime";
-import { json } from "@remix-run/server-runtime";
+} from "~/utils/models";
+import { useLoaderData } from "react-router";
+import type { LoaderFunction, MetaFunction } from "react-router";
 import BarChart from "../../../components/charts/BarChart";
 import { GraphEntry } from "../../../components/landing/GraphEntry";
 import useElementSize from "../../../hooks/useElementSize";
-import { db } from "../../../utils/db.server";
+import {
+  recency,
+  ages,
+  popularity,
+  episodes,
+  albums,
+  artists,
+  tracks,
+} from "~/utils/data.server";
 import { episodeLink } from "../../../utils/links";
 
 type LoaderData = {
@@ -29,39 +36,30 @@ type LoaderData = {
   botPopular: Popularity[];
 };
 
-export const meta: MetaFunction = () => ({
-  title: "Graphs",
-});
+export const meta: MetaFunction = () => [
+  {
+    title: "Graphs",
+  },
+];
 
 export const loader: LoaderFunction = async () => {
-  const recency = await db.recency.findMany({ orderBy: { count: "desc" } });
-  const age = await db.age.findMany({ orderBy: { count: "desc" } });
-  const topPopular = await db.popularity.findMany({
-    orderBy: { count: "desc" },
-    take: 50,
-  });
-  const botPopular = await db.popularity.findMany({
-    orderBy: { count: "asc" },
-    take: 50,
-  });
-
-  const popularityEpisodes = await db.episode.findMany({
-    where: {
-      playlistId: {
-        in: topPopular.concat(botPopular).map(({ id }) => id),
-      },
-    },
-  });
-
-  const albums = await db.album.findMany({ orderBy: { count: "desc" } });
-  const artists = await db.artist.findMany({ orderBy: { count: "desc" } });
-  const tracks = await db.track.findMany({ orderBy: { count: "desc" } });
+  const age = ages;
+  const topPopular = popularity.slice(0, 50);
+  const botPopular = [...popularity]
+    .sort((a, b) => a.count - b.count)
+    .slice(0, 50);
+  const popularIds = new Set(
+    [...topPopular, ...botPopular].map(({ id }) => id)
+  );
+  const popularityEpisodes = episodes.filter((episode) =>
+    popularIds.has(episode.playlistId)
+  );
 
   const popularityEpisodeById = Object.fromEntries(
     new Map(popularityEpisodes.map((ep) => [ep.playlistId, ep]))
   );
 
-  return json({
+  return Response.json({
     popularityEpisodeById,
     albums,
     tracks,
@@ -73,7 +71,7 @@ export const loader: LoaderFunction = async () => {
   });
 };
 
-export default () => {
+export default function Graphs() {
   const {
     popularityEpisodeById,
     albums,
@@ -360,4 +358,4 @@ export default () => {
       </GraphEntry>
     </div>
   );
-};
+}

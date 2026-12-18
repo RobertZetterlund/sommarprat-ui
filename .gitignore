@@ -4,8 +4,9 @@ node_modules
 /build
 /public/build
 .env
+.env.*
+!.env.example
 
-/prisma/dev.db
-
-/app/tailwind.css
+/.vercel
 .DS_Store
+.react-router

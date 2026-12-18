@@ -1,28 +1,21 @@
-import type { Episode } from "@prisma/client";
-import type { LoaderFunction, MetaFunction } from "@remix-run/node";
-import { json } from "@remix-run/node";
-import { Link, useLoaderData } from "@remix-run/react";
-import { db } from "../../../utils/db.server";
+import type { Episode } from "~/utils/models";
+import type { LoaderFunction, MetaFunction } from "react-router";
+import { Link, useLoaderData } from "react-router";
+import { yearsAired } from "~/utils/data.server";
 
 type LoaderData = {
   yearsAired: Episode["yearAired"][];
 };
 
 export const loader: LoaderFunction = async () => {
-  const yearsAired = (
-    await db.episode.groupBy({
-      by: ["yearAired"],
-    })
-  )
-    .map((ep) => ep.yearAired)
-    .sort((epA, epB) => epB - epA);
-
-  return json({ yearsAired });
+  return Response.json({ yearsAired });
 };
 
-export const meta: MetaFunction = () => ({
-  title: "Playlists",
-});
+export const meta: MetaFunction = () => [
+  {
+    title: "Playlists",
+  },
+];
 
 export default function Playlists() {
   const { yearsAired } = useLoaderData<LoaderData>();

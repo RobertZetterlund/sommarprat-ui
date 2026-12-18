@@ -12,7 +12,7 @@ export const links: LinksFunction = () => [
 ];
 
 export const meta: MetaFunction = () => [
-  { title: "Sommarprat-ui" },
+  { title: "sommarprat" },
   {
     name: "description",
     content:

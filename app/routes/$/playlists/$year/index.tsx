@@ -12,7 +12,7 @@ import { EpisodeSquares } from "../../../../components/EpisodeSquares";
 
 export const meta: MetaFunction<() => { year: number }> = (d) => [
   {
-    title: d.data?.year ? `Hosts ${d.data.year}` : "Sommarprat-ui",
+    title: d.data?.year ? `Hosts ${d.data.year}` : "sommarprat",
   },
 ];
 

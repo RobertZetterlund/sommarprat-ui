@@ -17,7 +17,7 @@ export const Header = () => {
             alt="A vinyl record with the color of a sun and with a cloud covering parts of it."
             className="rounded"
           />
-          Sommarprat-UI
+          sommarprat
         </Link>
         <div className="flex gap-2">
           <Link

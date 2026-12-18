@@ -16,7 +16,7 @@ type LoaderData = {
 
 export const meta: MetaFunction<() => LoaderData> = (d) => [
   {
-    title: d?.data?.episode?.title ?? "Sommarprat-ui",
+    title: d?.data?.episode?.title ?? "sommarprat",
   },
 ];
 

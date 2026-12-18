@@ -1,12 +1,11 @@
-import type { Album, Artist, Track } from "@prisma/client";
-import { useLoaderData } from "@remix-run/react";
-import type { LoaderFunction, MetaFunction } from "@remix-run/server-runtime";
-import { json } from "@remix-run/server-runtime";
-import { Link } from "react-router-dom";
+import type { Album, Artist, Track } from "~/utils/models";
+import { useLoaderData } from "react-router";
+import type { LoaderFunction, MetaFunction } from "react-router";
+import { Link } from "react-router";
 import { TopAlbums } from "../../../components/TopAlbums";
 import { TopArtists } from "../../../components/TopArtists";
 import { TopTracks } from "../../../components/TopTracks";
-import { db } from "../../../utils/db.server";
+import { tracks, albums, artists } from "~/utils/data.server";
 
 type LoaderData = {
   topTracks: Track[];
@@ -14,28 +13,21 @@ type LoaderData = {
   topArtists: Artist[];
 };
 
-export const meta: MetaFunction = () => ({
-  title: "Statistics",
-});
+export const meta: MetaFunction = () => [
+  {
+    title: "Statistics",
+  },
+];
 
 export const loader: LoaderFunction = async () => {
-  const topTracks = await db.track.findMany({
-    orderBy: { count: "desc" },
-    take: 50,
-  });
-  const topAlbums = await db.album.findMany({
-    orderBy: { count: "desc" },
-    take: 50,
-  });
-  const topArtists = await db.artist.findMany({
-    orderBy: { count: "desc" },
-    take: 50,
-  });
+  const topTracks = tracks.slice(0, 50);
+  const topAlbums = albums.slice(0, 50);
+  const topArtists = artists.slice(0, 50);
 
-  return json({ topTracks, topAlbums, topArtists });
+  return Response.json({ topTracks, topAlbums, topArtists });
 };
 
-export default () => {
+export default function Statistics() {
   const { topAlbums, topArtists, topTracks } = useLoaderData<LoaderData>();
 
   return (
@@ -77,4 +69,4 @@ export default () => {
       </span>
     </div>
   );
-};
+}

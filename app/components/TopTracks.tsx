@@ -1,4 +1,4 @@
-import type { Track } from "@prisma/client";
+import type { Track } from "~/utils/models";
 import { ExpandableBars } from "./charts/ExpandableBars";
 import { ImageLabel, TrackLabel } from "./labels";
 

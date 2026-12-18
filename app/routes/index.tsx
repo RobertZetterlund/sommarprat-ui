@@ -1,13 +1,12 @@
-import type { Album, Artist, Episode, Track } from "@prisma/client";
-import { Link, useLoaderData } from "@remix-run/react";
-import type { LinksFunction, LoaderFunction } from "@remix-run/server-runtime";
-import { json } from "@remix-run/server-runtime";
+import type { Album, Artist, Episode, Track } from "~/utils/models";
+import { Link, useLoaderData } from "react-router";
+import type { LinksFunction, LoaderFunction } from "react-router";
 import { useEffect, useState } from "react";
 import { EpisodeSquare } from "../components/EpisodeSquares";
 import { TopAlbums } from "../components/TopAlbums";
 import { TopArtists } from "../components/TopArtists";
 import { TopTracks } from "../components/TopTracks";
-import { db } from "../utils/db.server";
+import { episodes, tracks, albums, artists } from "~/utils/data.server";
 
 type LoaderData = {
   topTracks: Track[];
@@ -15,7 +14,6 @@ type LoaderData = {
   topArtists: Artist[];
   highlightedEpisodes: Episode[];
   epCount: number;
-  avgHostAge: number;
 };
 
 const notableHosts = [
@@ -29,28 +27,15 @@ const notableHosts = [
 
 // yeah... it is this easy :D
 export const loader: LoaderFunction = async () => {
-  const topTracks = await db.track.findMany({
-    orderBy: { count: "desc" },
-    take: 10,
-  });
-  const topAlbums = await db.album.findMany({
-    orderBy: { count: "desc" },
-    take: 10,
-  });
-  const topArtists = await db.artist.findMany({
-    orderBy: { count: "desc" },
-    take: 10,
-  });
+  const topTracks = tracks.slice(0, 10);
+  const topAlbums = albums.slice(0, 10);
+  const topArtists = artists.slice(0, 10);
+  const epCount = episodes.length;
+  const highlightedEpisodes = episodes
+    .filter((episode) => notableHosts.includes(episode.playlistId))
+    .slice(0, 4);
 
-  const epCount = await db.episode.count();
-
-  // Lets highlight Zara Larsson and other notable hosts.
-  const highlightedEpisodes = await db.episode.findMany({
-    where: { playlistId: { in: notableHosts } },
-    take: 4,
-  });
-
-  return json({
+  return Response.json({
     topTracks,
     topAlbums,
     topArtists,
@@ -158,7 +143,7 @@ export default function Index() {
             the president of Spotify Daniel Ek.
           </p>
           <ul className="grid grid-cols-1 gap-4 px-16 py-8 sm:grid-cols-2 lg:grid-cols-4">
-            {highlightedEpisodes.map((episode, index) => (
+            {highlightedEpisodes.map((episode) => (
               <EpisodeSquare key={episode.playlistId} episode={episode} />
             ))}
           </ul>

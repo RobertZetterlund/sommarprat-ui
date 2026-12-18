@@ -1,4 +1,4 @@
-import type { Artist } from "@prisma/client";
+import type { Artist } from "~/utils/models";
 import { ExpandableBars } from "./charts/ExpandableBars";
 import { ArtistLabel } from "./labels";
 

@@ -1,31 +1,24 @@
-import type { Episode } from "@prisma/client";
-import type { LoaderFunction, MetaFunction } from "@remix-run/node";
+import type { Episode } from "~/utils/models";
+import type { LoaderFunction, MetaFunction } from "react-router";
 import type { BreadcrumbHandle } from "../../../../components/Breadcrumbs";
-import { json } from "@remix-run/node";
-import { useCatch, useLoaderData, useParams } from "@remix-run/react";
+import {
+  isRouteErrorResponse,
+  useRouteError,
+  useLoaderData,
+  useParams,
+} from "react-router";
 import { ErrorBox } from "../../../../components/error";
-import { db } from "../../../../utils/db.server";
-
-const EpisodeLoaderDataSelections: (keyof Episode)[] = [
-  "title",
-  "playlistId",
-  "imageurl",
-  "date",
-  "episodeUrl",
-];
-
-const select = EpisodeLoaderDataSelections.reduce(
-  (acc, curr) => ({ [curr]: true, ...acc }),
-  {} as { [key in keyof Episode]: boolean }
-);
+import { getEpisode } from "~/utils/data.server";
 
 type LoaderData = {
-  episode: Pick<Episode, typeof EpisodeLoaderDataSelections[number]>;
+  episode: Episode;
 };
 
-export const meta: MetaFunction = (d) => ({
-  title: d?.data?.episode?.title ?? "Sommarprat-ui",
-});
+export const meta: MetaFunction<() => LoaderData> = (d) => [
+  {
+    title: d?.data?.episode?.title ?? "Sommarprat-ui",
+  },
+];
 
 export const handle: BreadcrumbHandle<LoaderData> = {
   breadcrumb: (handle, data) => {
@@ -34,7 +27,8 @@ export const handle: BreadcrumbHandle<LoaderData> = {
 };
 
 export const loader: LoaderFunction = async ({ params }) => {
-  const year = params.year ? parseInt(params.year) : NaN;
+  const year =
+    params.year && /^\d{4}$/.test(params.year) ? Number(params.year) : NaN;
   const playlistId = params.playlistId;
 
   if (isNaN(year)) {
@@ -49,10 +43,7 @@ export const loader: LoaderFunction = async ({ params }) => {
     });
   }
 
-  const episode = await db.episode.findFirst({
-    where: { yearAired: year, playlistId: { contains: playlistId } },
-    select,
-  });
+  const episode = getEpisode(year, playlistId);
 
   if (!episode) {
     throw new Response("Episode not found.", {
@@ -60,7 +51,7 @@ export const loader: LoaderFunction = async ({ params }) => {
     });
   }
 
-  return json({ episode });
+  return Response.json({ episode });
 };
 
 export default function Playlists() {
@@ -99,9 +90,12 @@ export default function Playlists() {
   );
 }
 
-export function CatchBoundary() {
-  const caught = useCatch();
+export function ErrorBoundary() {
   const params = useParams();
+  const caught = useRouteError();
+  if (!isRouteErrorResponse(caught)) {
+    return <ErrorBox text="There was an error loading this page. Sorry." />;
+  }
   switch (caught.status) {
     case 400: {
       return <ErrorBox text={"What you're trying to do is not allowed."} />;
@@ -115,12 +109,12 @@ export function CatchBoundary() {
       );
     }
     default: {
-      throw new Error(`Unhandled error: ${caught.status}`);
+      return (
+        <ErrorBox
+          text={caught.statusText || "Unable to load this page."}
+          code={caught.status}
+        />
+      );
     }
   }
-}
-
-export function ErrorBoundary({ error }: { error: Error }) {
-  const { year } = useParams();
-  return <ErrorBox text={`There was an error loading year ${year}. Sorry.`} />;
 }

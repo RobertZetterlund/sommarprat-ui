@@ -1,4 +1,4 @@
-import type { Album, Track } from "@prisma/client";
+import type { Album, Track } from "~/utils/models";
 
 export const AlbumLabel = ({ album }: { album: Album }) => {
   return (

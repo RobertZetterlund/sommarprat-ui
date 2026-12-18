@@ -1,5 +1,5 @@
-import type { Episode } from "@prisma/client";
-import { Link } from "@remix-run/react";
+import type { Episode } from "~/utils/models";
+import { Link } from "react-router";
 import { episodeLink } from "../utils/links";
 import SpotifyLogo from "../res/images/spotify.svg";
 import SRLogo from "../res/images/SR.svg";

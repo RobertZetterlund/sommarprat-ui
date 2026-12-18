@@ -1,4 +1,4 @@
-import { Outlet } from "@remix-run/react";
+import { Outlet } from "react-router";
 import { Breadcrumbs } from "../components/Breadcrumbs";
 
 export default function IndexWithFooterAndHeader() {

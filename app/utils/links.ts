@@ -1,4 +1,4 @@
-import type { Episode } from "@prisma/client";
+import type { Episode } from "./models";
 
 export const episodeLink = (episode: Episode) => {
   const year = episode.yearAired ?? episode.date.split("-")[0];
